@@ -1,0 +1,53 @@
+app:
+  debug: false
+  host: 127.0.0.1
+  port: 5000
+  secret_key: ict-trading-bot-secret-key
+backtesting:
+  commission: 0.001
+  initial_capital: 10000
+  slippage: 0.0005
+broker:
+  api_key: ''
+  sandbox: true
+  secret: ''
+  type: yahoo
+ict_analysis:
+  fvg:
+    enabled: true
+    min_gap_size: 0.0001
+    min_strength: 0.3
+  liquidity_zones:
+    enabled: true
+    min_strength: 0.4
+    tolerance: 0.0001
+  order_blocks:
+    enabled: true
+    min_size: 0.0001
+    min_strength: 0.5
+logging:
+  backup_count: 5
+  file: logs/ict_bot.log
+  level: INFO
+  max_size: 10MB
+notifications:
+  email:
+    enabled: false
+    password: ''
+    smtp_port: 587
+    smtp_server: ''
+    to_addresses: []
+    username: ''
+  webhook:
+    enabled: false
+    secret: ''
+    url: ''
+security:
+  api_rate_limit: 100
+  cors_origins:
+  - '*'
+  max_request_size: 16MB
+trading:
+  default_symbol: BTC-USD
+  default_timeframe: 1d
+  risk_per_trade: 0.0002

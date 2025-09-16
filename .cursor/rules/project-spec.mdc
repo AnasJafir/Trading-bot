@@ -1,0 +1,16 @@
+---
+description: >
+  Bot de trading ICT (Inner Circle Trader) en Python avec un backend Flask et
+  un frontend simple en HTML/CSS/Bootstrap. 
+  Objectif : détecter les structures de marché, FVG, Order Blocks et liqudity zones,
+  générer des signaux de trading, puis fournir une interface web simple
+  avant conversion future vers MetaTrader, TradingView ou extension navigateur.
+
+globs:
+  - "app/**/*.py"
+  - "frontend/**/*"
+  - "config.yaml"
+  - "requirements.txt"
+  - "run.py"
+alwaysApply: true
+---

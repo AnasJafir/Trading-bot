@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - Bot de Trading ICT{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="jumbotron bg-primary text-white rounded p-5 mb-4">
+            <h1 class="display-4">
+                <i class="bi bi-graph-up-arrow"></i> Bot de Trading ICT
+            </h1>
+            <p class="lead">
+                Analysez les marchés financiers avec les concepts de l'Inner Circle Trader (ICT) :
+                Fair Value Gaps, Order Blocks et Liquidity Zones.
+            </p>
+            <hr class="my-4">
+            <p>
+                Détectez automatiquement les patterns de trading institutionnel et générez des signaux
+                basés sur l'analyse de la structure du marché.
+            </p>
+            <a class="btn btn-light btn-lg" href="{{ url_for('main.dashboard') }}" role="button">
+                <i class="bi bi-speedometer2"></i> Commencer l'analyse
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-graph-up text-primary" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Analyse ICT</h5>
+                <p class="card-text">
+                    Détection automatique des Fair Value Gaps, Order Blocks et Liquidity Zones
+                    pour identifier les opportunités de trading institutionnel.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-bar-chart text-success" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Backtesting</h5>
+                <p class="card-text">
+                    Testez vos stratégies sur des données historiques avec des métriques
+                    de performance détaillées et des graphiques interactifs.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <i class="bi bi-robot text-warning" style="font-size: 3rem;"></i>
+                <h5 class="card-title mt-3">Trading Automatique</h5>
+                <p class="card-text">
+                    Exécutez des trades automatiquement basés sur les signaux ICT
+                    avec gestion du risque et position sizing adaptatif.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12">
+        <h2 class="text-center mb-4">Fonctionnalités Principales</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-search text-primary"></i> Détection de Patterns
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check-circle text-success"></i> Fair Value Gaps (FVG)</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Order Blocks institutionnels</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Liquidity Zones (Equal Highs/Lows)</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Analyse de la structure du marché</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-shield-check text-success"></i> Gestion du Risque
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check-circle text-success"></i> Position sizing basé sur ATR</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Stop Loss et Take Profit automatiques</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Gestion du risque par trade</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Monitoring en temps réel</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-graph-up-arrow text-info"></i> Brokers Supportés
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-coin text-warning"></i> Binance (Crypto)</li>
+                    <li><i class="bi bi-coin text-warning"></i> Bybit (Crypto)</li>
+                    <li><i class="bi bi-graph-up text-primary"></i> Yahoo Finance (Gratuit)</li>
+                    <li><i class="bi bi-plus-circle text-secondary"></i> MetaTrader5 (Bientôt)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-gear text-secondary"></i> Configuration Flexible
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check-circle text-success"></i> Paramètres personnalisables</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Timeframes multiples</li>
+                    <li><i class="bi bi-check-circle text-success"></i> Interface web intuitive</li>
+                    <li><i class="bi bi-check-circle text-success"></i> API REST complète</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-12 text-center">
+        <h3>Prêt à commencer ?</h3>
+        <p class="lead">Configurez votre broker et commencez l'analyse des marchés</p>
+        <a class="btn btn-primary btn-lg me-3" href="{{ url_for('main.dashboard') }}">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a class="btn btn-outline-primary btn-lg" href="#" onclick="showBrokerModal()">
+            <i class="bi bi-gear"></i> Configuration
+        </a>
+    </div>
+</div>
+{% endblock %}

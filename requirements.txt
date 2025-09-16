@@ -1,0 +1,30 @@
+# Core dependencies
+pandas>=2.0.0
+numpy>=1.24.0
+requests>=2.31.0
+matplotlib>=3.7.0
+ta>=0.10.2
+
+# Trading and backtesting
+backtrader>=1.9.78.123
+ccxt>=4.0.0
+
+# Web framework
+Flask>=2.3.0
+Flask-CORS>=4.0.0
+
+# Data handling
+yfinance>=0.2.18
+python-dateutil>=2.8.2
+
+# Configuration
+PyYAML>=6.0
+
+# Optional: MetaTrader5 integration
+# MetaTrader5>=5.0.45
+
+# Optional: Interactive Brokers
+# ibapi>=10.19.1
+
+# Optional: OANDA
+# oandapyV20>=0.6.3

@@ -1,0 +1,477 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Bot de Trading ICT{% endblock %}
+
+{% block extra_head %}
+<style>
+    .signal-card {
+        transition: transform 0.2s;
+    }
+    .signal-card:hover {
+        transform: translateY(-2px);
+    }
+    .signal-bullish {
+        border-left: 4px solid #28a745;
+    }
+    .signal-bearish {
+        border-left: 4px solid #dc3545;
+    }
+    .chart-container {
+        position: relative;
+        height: 400px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1><i class="bi bi-speedometer2"></i> Dashboard</h1>
+        <p class="text-muted">Analyse en temps réel des marchés avec les concepts ICT</p>
+    </div>
+</div>
+
+<!-- Controls -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Paramètres d'analyse</h5>
+                <form id="analysisForm" class="row g-3">
+                    <div class="col-md-4">
+                        <label for="symbol" class="form-label">Symbole</label>
+                        <input type="text" class="form-control" id="symbol" value="BTC-USD" placeholder="Ex: BTC-USD, ETH-USD">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="timeframe" class="form-label">Timeframe</label>
+                        <select class="form-select" id="timeframe">
+                            <option value="1m">1 minute</option>
+                            <option value="5m">5 minutes</option>
+                            <option value="15m">15 minutes</option>
+                            <option value="1h" selected>1 heure</option>
+                            <option value="4h">4 heures</option>
+                            <option value="1d">1 jour</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="limit" class="form-label">Nombre de barres</label>
+                        <select class="form-select" id="limit">
+                            <option value="100">100</option>
+                            <option value="500" selected>500</option>
+                            <option value="1000">1000</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Analyser
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <h6 class="card-title">Prix actuel</h6>
+                <h3 id="currentPrice" class="text-primary">-</h3>
+                <small class="text-muted" id="lastUpdate">-</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Analysis Results -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Graphique de prix</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="priceChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Résumé de l'analyse</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6 mb-3">
+                        <div class="border rounded p-2">
+                            <h6 class="text-primary mb-1" id="fvgCount">0</h6>
+                            <small class="text-muted">FVG détectés</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="border rounded p-2">
+                            <h6 class="text-success mb-1" id="obCount">0</h6>
+                            <small class="text-muted">Order Blocks</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="border rounded p-2">
+                            <h6 class="text-warning mb-1" id="lzCount">0</h6>
+                            <small class="text-muted">Liquidity Zones</small>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="border rounded p-2">
+                            <h6 class="text-info mb-1" id="signalCount">0</h6>
+                            <small class="text-muted">Signaux actifs</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Trading Signals -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Signaux de trading</h5>
+                <button class="btn btn-sm btn-outline-primary" onclick="refreshSignals()">
+                    <i class="bi bi-arrow-clockwise"></i> Actualiser
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="signalsContainer">
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-graph-up" style="font-size: 2rem;"></i>
+                        <p class="mt-2">Aucun signal détecté. Lancez une analyse pour voir les signaux.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pattern Details -->
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Fair Value Gaps</h6>
+            </div>
+            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                <div id="fvgList">
+                    <p class="text-muted text-center">Aucun FVG détecté</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Order Blocks</h6>
+            </div>
+            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                <div id="obList">
+                    <p class="text-muted text-center">Aucun Order Block détecté</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0">Liquidity Zones</h6>
+            </div>
+            <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                <div id="lzList">
+                    <p class="text-muted text-center">Aucune Liquidity Zone détectée</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let priceChart = null;
+let currentAnalysis = null;
+
+// Initialisation
+document.addEventListener('DOMContentLoaded', function() {
+    // Soumission du formulaire d'analyse
+    document.getElementById('analysisForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        runAnalysis();
+    });
+    
+    // Analyse automatique au chargement
+    runAnalysis();
+});
+
+// Fonction d'analyse
+async function runAnalysis() {
+    const symbol = document.getElementById('symbol').value;
+    const timeframe = document.getElementById('timeframe').value;
+    const limit = document.getElementById('limit').value;
+    
+    showLoading(true);
+    
+    try {
+        // Récupération des données et analyse
+        const response = await fetch(`/api/analyze/${symbol}?timeframe=${timeframe}&limit=${limit}`);
+        const data = await response.json();
+        
+        if (data.error) {
+            showToast('Erreur: ' + data.error, 'error');
+            return;
+        }
+        
+        currentAnalysis = data;
+        updateDashboard(data);
+        updatePriceChart(data);
+        
+        // Récupération des signaux
+        await refreshSignals();
+        
+    } catch (error) {
+        showToast('Erreur lors de l\'analyse: ' + error.message, 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// Mise à jour du dashboard
+function updateDashboard(data) {
+    const analysis = data.analysis;
+    
+    // Mise à jour des compteurs
+    document.getElementById('fvgCount').textContent = analysis.summary.total_fvgs;
+    document.getElementById('obCount').textContent = analysis.summary.total_order_blocks;
+    document.getElementById('lzCount').textContent = analysis.summary.total_liquidity_zones;
+    
+    // Mise à jour du prix actuel
+    if (data.data_points > 0) {
+        const lastPrice = data.analysis.data[data.analysis.data.length - 1].close;
+        document.getElementById('currentPrice').textContent = '$' + lastPrice.toFixed(2);
+        document.getElementById('lastUpdate').textContent = 'Mis à jour: ' + new Date().toLocaleTimeString();
+    }
+    
+    // Mise à jour des listes de patterns
+    updatePatternLists(analysis);
+}
+
+// Mise à jour du graphique de prix
+function updatePriceChart(data) {
+    const ctx = document.getElementById('priceChart').getContext('2d');
+    
+    if (priceChart) {
+        priceChart.destroy();
+    }
+    
+    const chartData = data.analysis.data.map(item => ({
+        x: new Date(item.timestamp),
+        y: [item.open, item.high, item.low, item.close]
+    }));
+    
+    priceChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            datasets: [{
+                label: 'Prix',
+                data: chartData,
+                borderColor: 'rgb(75, 192, 192)',
+                backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                tension: 0.1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    type: 'time',
+                    time: {
+                        unit: 'hour'
+                    }
+                },
+                y: {
+                    beginAtZero: false
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+}
+
+// Mise à jour des listes de patterns
+function updatePatternLists(analysis) {
+    // FVG
+    const fvgList = document.getElementById('fvgList');
+    if (analysis.fvgs.length > 0) {
+        fvgList.innerHTML = analysis.fvgs.map(fvg => `
+            <div class="border rounded p-2 mb-2 ${fvg.type === 'bullish' ? 'signal-bullish' : 'signal-bearish'}">
+                <div class="d-flex justify-content-between">
+                    <span class="badge bg-${fvg.type === 'bullish' ? 'success' : 'danger'}">${fvg.type.toUpperCase()}</span>
+                    <small class="text-muted">${(fvg.strength * 100).toFixed(1)}%</small>
+                </div>
+                <div class="mt-1">
+                    <small>Prix: $${fvg.low.toFixed(2)} - $${fvg.high.toFixed(2)}</small>
+                </div>
+            </div>
+        `).join('');
+    } else {
+        fvgList.innerHTML = '<p class="text-muted text-center">Aucun FVG détecté</p>';
+    }
+    
+    // Order Blocks
+    const obList = document.getElementById('obList');
+    if (analysis.order_blocks.length > 0) {
+        obList.innerHTML = analysis.order_blocks.map(ob => `
+            <div class="border rounded p-2 mb-2 ${ob.type === 'bullish' ? 'signal-bullish' : 'signal-bearish'}">
+                <div class="d-flex justify-content-between">
+                    <span class="badge bg-${ob.type === 'bullish' ? 'success' : 'danger'}">${ob.type.toUpperCase()}</span>
+                    <small class="text-muted">${(ob.strength * 100).toFixed(1)}%</small>
+                </div>
+                <div class="mt-1">
+                    <small>Prix: $${ob.low.toFixed(2)} - $${ob.high.toFixed(2)}</small>
+                </div>
+            </div>
+        `).join('');
+    } else {
+        obList.innerHTML = '<p class="text-muted text-center">Aucun Order Block détecté</p>';
+    }
+    
+    // Liquidity Zones
+    const lzList = document.getElementById('lzList');
+    if (analysis.liquidity_zones.length > 0) {
+        lzList.innerHTML = analysis.liquidity_zones.map(lz => `
+            <div class="border rounded p-2 mb-2">
+                <div class="d-flex justify-content-between">
+                    <span class="badge bg-warning">${lz.type.replace('_', ' ').toUpperCase()}</span>
+                    <small class="text-muted">${(lz.strength * 100).toFixed(1)}%</small>
+                </div>
+                <div class="mt-1">
+                    <small>Prix: $${lz.price.toFixed(2)}</small>
+                </div>
+            </div>
+        `).join('');
+    } else {
+        lzList.innerHTML = '<p class="text-muted text-center">Aucune Liquidity Zone détectée</p>';
+    }
+}
+
+// Actualisation des signaux
+async function refreshSignals() {
+    if (!currentAnalysis) return;
+    
+    const symbol = document.getElementById('symbol').value;
+    const timeframe = document.getElementById('timeframe').value;
+    
+    try {
+        const response = await fetch(`/api/signals/${symbol}?timeframe=${timeframe}`);
+        const data = await response.json();
+        
+        if (data.error) {
+            showToast('Erreur lors de la récupération des signaux: ' + data.error, 'error');
+            return;
+        }
+        
+        updateSignalsDisplay(data);
+        
+    } catch (error) {
+        showToast('Erreur lors de la récupération des signaux: ' + error.message, 'error');
+    }
+}
+
+// Mise à jour de l'affichage des signaux
+function updateSignalsDisplay(data) {
+    const container = document.getElementById('signalsContainer');
+    const signalCount = document.getElementById('signalCount');
+    
+    signalCount.textContent = data.signals.length;
+    
+    if (data.signals.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-graph-up" style="font-size: 2rem;"></i>
+                <p class="mt-2">Aucun signal actif détecté</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = data.signals.map(signal => `
+        <div class="signal-card card mb-3 ${signal.direction === 'bullish' ? 'signal-bullish' : 'signal-bearish'}">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-2">
+                        <span class="badge bg-${signal.direction === 'bullish' ? 'success' : 'danger'} fs-6">
+                            ${signal.direction.toUpperCase()}
+                        </span>
+                    </div>
+                    <div class="col-md-2">
+                        <strong>${signal.type}</strong>
+                    </div>
+                    <div class="col-md-2">
+                        <span class="badge bg-info">${(signal.strength * 100).toFixed(1)}%</span>
+                    </div>
+                    <div class="col-md-2">
+                        <small class="text-muted">$${signal.price_level.toFixed(2)}</small>
+                    </div>
+                    <div class="col-md-2">
+                        <small class="text-muted">$${signal.current_price.toFixed(2)}</small>
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-sm btn-outline-primary" onclick="tradeSignal('${signal.type}', '${signal.direction}', ${signal.price_level})">
+                            <i class="bi bi-play"></i> Trader
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Fonction de trading (placeholder)
+function tradeSignal(type, direction, priceLevel) {
+    showToast(`Signal de trading: ${type} ${direction} à $${priceLevel.toFixed(2)}`, 'info');
+    // Ici, vous pourriez implémenter la logique de trading réelle
+}
+
+// Fonctions utilitaires
+function showLoading(show) {
+    document.getElementById('loadingSpinner').style.display = show ? 'block' : 'none';
+}
+
+function showToast(message, type = 'info') {
+    const toast = document.getElementById('toast');
+    const toastBody = document.getElementById('toastBody');
+    
+    toastBody.textContent = message;
+    
+    // Changement de couleur selon le type
+    const toastHeader = toast.querySelector('.toast-header');
+    const icon = toastHeader.querySelector('i');
+    
+    icon.className = `bi ${type === 'error' ? 'bi-exclamation-triangle-fill text-danger' : 
+                     type === 'success' ? 'bi-check-circle-fill text-success' : 
+                     'bi-info-circle-fill text-primary'} me-2`;
+    
+    const bsToast = new bootstrap.Toast(toast);
+    bsToast.show();
+}
+</script>
+{% endblock %}
